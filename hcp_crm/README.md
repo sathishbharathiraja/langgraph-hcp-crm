@@ -20,6 +20,26 @@ This project utilizes a stateful LangGraph workflow to interpret user inputs and
 - `/frontend`: Contains the React UI and Playwright tests.
 - `/backend`: Contains the FastAPI server, LangGraph agent logic, and SQLite database setup.
 
+## 🔄 Architecture & Workflow
+Here is how data flows through the application:
+```mermaid
+sequenceDiagram
+    participant User as React Frontend (Redux)
+    participant API as FastAPI (WebSockets)
+    participant Agent as LangGraph Agent
+    participant LLM as Groq (Llama 3.3)
+    participant Tools as Python Tools (SQLite)
+
+    User->>API: Sends natural language prompt via WebSocket
+    API->>Agent: Passes prompt to stateful workflow
+    Agent->>LLM: Analyzes intent and requests tool calls
+    LLM-->>Agent: Returns selected tool & parameters
+    Agent->>Tools: Executes specific tool (e.g., log_interaction)
+    Tools-->>Agent: Returns updated fields/state
+    Agent-->>API: Streams updated state back
+    API-->>User: Redux updates UI instantly without page reload
+```
+
 ## ⚙️ How to Run Locally
 
 ### Prerequisites
